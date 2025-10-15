@@ -1,0 +1,88 @@
+# Kubernetes & Docker
+*.log
+*.tmp
+.kube/cache/
+.docker/
+docker-compose.override.yml
+
+# Container runtime files
+/var/lib/kubelet/
+/var/lib/etcd/
+/var/lib/docker/
+/run/containerd/
+/run/crio/
+
+# Certificates and keys (keep examples, ignore real ones)
+*.key
+*.crt
+*.pem
+!example-*.key
+!example-*.crt
+!example-*.pem
+
+# Temporary kubeconfig files
+kubeconfig-*
+!kubeconfig-admin.conf
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE files
+.vscode/settings.json
+.vscode/launch.json
+.idea/
+*.swp
+*.swo
+*~
+
+# PowerShell
+*.ps1.bak
+
+# Bash
+*.sh.bak
+
+# Logs
+*.log
+logs/
+*.out
+
+# Backup files
+*.backup
+*.bak
+
+# Data directories (contain persistent data)
+data/postgres/
+data/mysql/
+data/mongodb/
+
+# Temporary directories
+tmp/
+temp/
+.tmp/
+
+# Environment files with secrets
+.env.local
+.env.production
+secrets.env
+
+# Container volumes
+volumes/
+
+# Build artifacts
+build/
+dist/
+target/
+
+# Package files
+*.tar.gz
+*.zip
+*.rar
+
+# Runtime files
+*.pid

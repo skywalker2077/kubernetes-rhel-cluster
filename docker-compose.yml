@@ -1,0 +1,140 @@
+services:
+  rhel-master:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: k8s-master
+    hostname: k8s-master
+    restart: unless-stopped
+    privileged: true
+    
+    # Volumes para persistir dados e scripts
+    volumes:
+      - ./data:/home/developer/data
+      - ./projects:/home/developer/projects
+      - ./install-kubernetes.sh:/home/developer/install-kubernetes.sh:ro
+      - ./setup-master.sh:/home/developer/setup-master.sh:ro
+      - ./setup-worker.sh:/home/developer/setup-worker.sh:ro
+      - ./KUBERNETES-INSTALL-GUIDE.md:/home/developer/KUBERNETES-INSTALL-GUIDE.md:ro
+      - /sys/fs/cgroup:/sys/fs/cgroup:ro
+    
+    # Variáveis de ambiente
+    environment:
+      - LANG=pt_BR.UTF-8
+      - TZ=America/Sao_Paulo
+      - container=docker
+    
+    # Manter stdin aberto e alocar um TTY
+    stdin_open: true
+    tty: true
+    
+    # Rede
+    networks:
+      k8s-network:
+        ipv4_address: 172.25.0.10
+    
+    # Portas do Kubernetes Master (portas alternativas para evitar conflito)
+    ports:
+      - "16443:6443"   # Kubernetes API Server
+      - "12379:2379"   # etcd client
+      - "12380:2380"   # etcd peer
+      - "20250:10250"  # kubelet
+      - "20251:10251"  # kube-scheduler
+      - "20252:10252"  # kube-controller-manager
+      - "30080:30080"  # NodePort para teste
+
+  rhel-worker1:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: k8s-worker1
+    hostname: k8s-worker1
+    restart: unless-stopped
+    privileged: true
+    
+    # Volumes
+    volumes:
+      - ./data:/home/developer/data
+      - ./projects:/home/developer/projects
+      - ./install-kubernetes.sh:/home/developer/install-kubernetes.sh:ro
+      - ./setup-worker.sh:/home/developer/setup-worker.sh:ro
+      - /sys/fs/cgroup:/sys/fs/cgroup:ro
+    
+    # Variáveis de ambiente
+    environment:
+      - LANG=pt_BR.UTF-8
+      - TZ=America/Sao_Paulo
+      - container=docker
+    
+    # Manter stdin aberto e alocar um TTY
+    stdin_open: true
+    tty: true
+    
+    # Rede
+    networks:
+      k8s-network:
+        ipv4_address: 172.25.0.11
+    
+    # Portas do Kubernetes Worker
+    ports:
+      - "20260:10250"     # kubelet
+      - "30000:30000"     # NodePort sample
+      - "30001:30001"     # NodePort sample
+      - "30002:30002"     # NodePort sample
+    
+    depends_on:
+      - rhel-master
+
+  rhel-worker2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: k8s-worker2
+    hostname: k8s-worker2
+    restart: unless-stopped
+    privileged: true
+    
+    # Volumes
+    volumes:
+      - ./data:/home/developer/data
+      - ./projects:/home/developer/projects
+      - ./install-kubernetes.sh:/home/developer/install-kubernetes.sh:ro
+      - ./setup-worker.sh:/home/developer/setup-worker.sh:ro
+      - /sys/fs/cgroup:/sys/fs/cgroup:ro
+    
+    # Variáveis de ambiente
+    environment:
+      - LANG=pt_BR.UTF-8
+      - TZ=America/Sao_Paulo
+      - container=docker
+    
+    # Manter stdin aberto e alocar um TTY
+    stdin_open: true
+    tty: true
+    
+    # Rede
+    networks:
+      k8s-network:
+        ipv4_address: 172.25.0.12
+    
+    # Portas do Kubernetes Worker
+    ports:
+      - "20270:10250"     # kubelet (porta diferente para evitar conflito)
+      - "30003:30000"     # NodePort sample
+      - "30004:30001"     # NodePort sample
+      - "30005:30002"     # NodePort sample
+    
+    depends_on:
+      - rhel-master
+
+# Definição de redes
+networks:
+  k8s-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.25.0.0/16
+
+# Definição de volumes
+volumes:
+  k8s-data:
